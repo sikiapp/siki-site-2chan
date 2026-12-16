@@ -1,0 +1,84 @@
+{
+  "name": "siki-site-2chan",
+  "version": "1.0.0",
+  "description": "Siki site plugin for ふたば☆ちゃんねる (2chan.net)",
+  "private": true,
+  "main": "dist/index.js",
+  "license": "MIT",
+  "siki": {
+    "type": "site",
+    "id": "2chan",
+    "apiVersion": 1,
+    "title": "ふたば☆ちゃんねる",
+    "description": "ふたば☆ちゃんねるの板のカタログとスレッドを閲覧し、レス・スレッドの作成（画像、お絵描き、削除キー）、そうだね、レスの削除と削除依頼をする",
+    "domains": [
+      "2chan.net"
+    ],
+    "post": {
+      "reply": true,
+      "createThread": true,
+      "files": {
+        "types": [
+          "image/jpeg",
+          "image/png",
+          "image/gif",
+          "image/webp",
+          "video/webm",
+          "video/mp4"
+        ],
+        "maxBytes": 8192000
+      },
+      "deletePassword": true,
+      "drawing": {
+        "width": 344,
+        "height": 135
+      },
+      "votes": [
+        "up"
+      ],
+      "actions": [
+        {
+          "id": "delete",
+          "label": "レスを削除",
+          "confirm": "レスを削除しますか?",
+          "deletePassword": true
+        },
+        {
+          "id": "delete-image",
+          "label": "レスを削除(画像だけ)",
+          "confirm": "画像を削除しますか?",
+          "deletePassword": true
+        },
+        {
+          "id": "del",
+          "label": "削除依頼(del)",
+          "confirm": "削除依頼(del)しますか?"
+        }
+      ],
+      "quote": {
+        "reply": ">No.{postId}",
+        "line": ">"
+      }
+    },
+    "thread": {
+      "numberAnchors": false,
+      "numberFrom": 0
+    },
+    "homepage": "https://www.2chan.net/",
+    "repository": "https://github.com/romtenma/siki-site-2chan"
+  },
+  "scripts": {
+    "build": "esbuild src/index.ts --bundle --platform=node --format=cjs --target=node20 --outfile=dist/index.js",
+    "typecheck": "tsc --noEmit",
+    "test": "node --import tsx --test \"test/**/*.test.ts\"",
+    "validate": "npm run build && siki-site validate",
+    "pack": "npm run build && siki-site pack"
+  },
+  "devDependencies": {
+    "@types/node": "^20.19.43",
+    "esbuild": "^0.28.2",
+    "siki-site-plugin-sdk": "file:./tools/siki-site-plugin-sdk",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  }
+}
