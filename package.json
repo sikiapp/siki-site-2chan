@@ -65,7 +65,7 @@
       "numberFrom": 0
     },
     "homepage": "https://www.2chan.net/",
-    "repository": "https://github.com/romtenma/siki-site-2chan"
+    "repository": "https://github.com/sikiapp/siki-site-2chan"
   },
   "scripts": {
     "build": "esbuild src/index.ts --bundle --platform=node --format=cjs --target=node20 --outfile=dist/index.js",

@@ -69,7 +69,7 @@ Node.js 20 以降が必要です。
 | `npm run validate` | ビルドしたうえで、package.json と `dist/index.js` を Siki と同じ規則で検査します。 |
 | `npm run pack` | 配布用の `release/2chan-<version>.siki-site.zip` を作り、SHA-256 を表示します。 |
 
-`v1.0.0` のようなタグを push すると、GitHub Actions（`release.yml`）が zip を作って Release に添付します。新しい版は、登録一覧（[romtenma/siki-site-plugins](https://github.com/romtenma/siki-site-plugins)）の `index.json` の `versions` に追加します。書き込みの宣言（`siki.post`）を変えたときは、登録一覧の `post` も合わせます。
+`v1.0.0` のようなタグを push すると、GitHub Actions（`release.yml`）が zip を作って Release に添付します。新しい版は、登録一覧（[sikiapp/siki-site-plugins](https://github.com/sikiapp/siki-site-plugins)）の `index.json` の `versions` に追加します。書き込みの宣言（`siki.post`）を変えたときは、登録一覧の `post` も合わせます。
 
 SDK（`siki-site-plugin-sdk`）は npm に公開されていないため、ビルド済みのものを `tools/siki-site-plugin-sdk/` に置いています。プラグインが SDK から使うのは型と `siki-site-plugin-sdk/anchor`（引用のアンカーの印）だけです。お絵描き（`post.drawing`）、引用の書式（`post.quote`）、削除キーを使う操作、`thread.numberAnchors` と `thread.numberFrom` を扱える版の SDK が要ります。
 
