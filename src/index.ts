@@ -22,8 +22,8 @@
 import type {
   ActionInput, ActionResult, BoardInfo, BoardRef, FetchResult, MultipartPart, Post, PostContext, PostDraft, PostFile,
   PostResult, SiteContext, SitePlugin, SiteRef, ThreadDraft, ThreadFetchOptions, ThreadPage, ThreadRef, ThreadRow, VoteResult,
-} from 'siki-site-plugin-sdk'
-import { postAnchor } from 'siki-site-plugin-sdk/anchor'
+} from '@romtenma/siki-site-plugin-sdk'
+import { postAnchor } from '@romtenma/siki-site-plugin-sdk/anchor'
 
 export const DOMAIN = '2chan.net'
 const ENCODING = 'cp932'

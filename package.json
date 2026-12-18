@@ -75,9 +75,9 @@
     "pack": "npm run build && siki-site pack"
   },
   "devDependencies": {
+    "@romtenma/siki-site-plugin-sdk": "^1.1.0",
     "@types/node": "^20.19.43",
     "esbuild": "^0.28.2",
-    "siki-site-plugin-sdk": "file:./tools/siki-site-plugin-sdk",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2"
   }

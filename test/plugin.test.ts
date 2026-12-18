@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { join } from 'node:path'
 import test from 'node:test'
 
-import { createTestContext, readManifest, runAction, runCreateThread, runReply, runResolveUrl, runThread, runThreadList, runVote } from 'siki-site-plugin-sdk/testing'
+import { createTestContext, readManifest, runAction, runCreateThread, runReply, runResolveUrl, runThread, runThreadList, runVote } from '@romtenma/siki-site-plugin-sdk/testing'
 import plugin, { CATALOG_COOKIE, MAX_FILE_SIZE, linkUploads, parseCatalog, postParts, postResult } from '../src/index'
 
 // Answers are built here in the form 2chan.net serves them (December 2026) rather than
