@@ -20,8 +20,9 @@
 // fields; そうだね is sd.php; deleting a post and asking for deletion (del.php) are actions.
 
 import type {
-  ActionInput, ActionResult, BoardInfo, BoardRef, FetchResult, MultipartPart, Post, PostContext, PostDraft, PostFile,
-  PostResult, SiteContext, SitePlugin, SiteRef, ThreadDraft, ThreadFetchOptions, ThreadPage, ThreadRef, ThreadRow, VoteResult,
+  ActionInput, ActionResult, BoardInfo, BoardMenuCategory, BoardMenuEntry, BoardRef, FetchResult, MultipartPart, Post,
+  PostContext, PostDraft, PostFile, PostResult, SiteContext, SitePlugin, SiteRef, ThreadDraft, ThreadFetchOptions,
+  ThreadPage, ThreadRef, ThreadRow, VoteResult,
 } from '@romtenma/siki-site-plugin-sdk'
 import { postAnchor } from '@romtenma/siki-site-plugin-sdk/anchor'
 
@@ -55,6 +56,7 @@ export function splitBoard(key: string): BoardKey | undefined {
 
 const hostOf = (k: BoardKey) => `${k.server}.${DOMAIN}`
 const originOf = (k: BoardKey) => `https://${hostOf(k)}`
+export const BBSMENU_URL = `https://www.${DOMAIN}/bbsmenu.html`
 export const boardUrl = (k: BoardKey) => `${originOf(k)}/${k.board}/`
 export const threadPageUrl = (k: BoardKey, key: string) => `${originOf(k)}/${k.board}/res/${key}.htm`
 export const threadJsonUrl = (k: BoardKey, key: string) => `${originOf(k)}/${k.board}/futaba.php?mode=json&res=${key}`
@@ -571,9 +573,69 @@ async function runAction(action: string, ref: ThreadRef, ctx: PostContext, input
   return { message: text || '応答がありませんでした' }
 }
 
+/**
+ * Parses 2chan.net's bbsmenu.html into BBSMenu categories.
+ * Disambiguates 二次元裏 boards by server name (e.g. 二次元裏(may)) and adds 二次元裏(img) next to may.
+ */
+export function parseBoardMenu(html: string): BoardMenuCategory[] {
+  const categories: BoardMenuCategory[] = []
+  const seen = new Set<string>()
+  let currentCategory = 'ふたば☆ちゃんねる'
+  let currentBoards: BoardMenuEntry[] = []
+  const flush = () => {
+    if (currentBoards.length) {
+      categories.push({ category: currentCategory, boards: currentBoards })
+      currentBoards = []
+    }
+  }
+  const tokenRe = /<b\b[^>]*>([\s\S]*?)<\/b>|<a\b[^>]*\bhref\s*=\s*(?:"([^"]+)"|'([^']+)'|([^\s<>]+))[^>]*>([\s\S]*?)<\/a>/gi
+  for (const m of html.matchAll(tokenRe)) {
+    if (m[1] !== undefined) {
+      const cat = oneLine(decodeText(m[1]))
+      if (cat && !/^ふたば/.test(cat)) {
+        flush()
+        currentCategory = cat
+      }
+      continue
+    }
+    const rawHref = (m[2] ?? m[3] ?? m[4] ?? '').trim()
+    const rawTitle = oneLine(decodeText(m[5] ?? ''))
+    if (!rawHref || !rawTitle) continue
+    let parsedUrl: URL
+    try {
+      parsedUrl = new URL(rawHref.startsWith('//') ? `https:${rawHref}` : rawHref, BBSMENU_URL)
+    } catch {
+      continue
+    }
+    const ref = resolveUrl(parsedUrl)
+    if (!ref || ref.type !== 'board') continue
+    const k = splitBoard(ref.board)
+    if (!k) continue
+    let title = rawTitle
+    if (title === '二次元裏') {
+      if (k.server === 'may' && !seen.has('img_b')) {
+        seen.add('img_b')
+        currentBoards.push({ title: '二次元裏(img)', url: boardUrl({ server: 'img', board: 'b' }) })
+      }
+      title = `二次元裏(${k.server})`
+    }
+    if (seen.has(ref.board)) continue
+    seen.add(ref.board)
+    currentBoards.push({ title, url: boardUrl(k) })
+  }
+  flush()
+  return categories
+}
+
+async function getBoards(ctx: SiteContext): Promise<BoardMenuCategory[]> {
+  const res = await get(ctx, BBSMENU_URL, ENCODING)
+  return parseBoardMenu(res.text)
+}
+
 const plugin: SitePlugin = {
   resolveUrl,
   buildUrl,
+  getBoards,
   getBoardInfo,
   getThreadList,
   getThread,
