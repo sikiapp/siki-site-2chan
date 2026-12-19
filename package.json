@@ -1,6 +1,6 @@
 {
   "name": "siki-site-2chan",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Siki site plugin for ふたば☆ちゃんねる (2chan.net)",
   "private": true,
   "main": "dist/index.js",
@@ -9,6 +9,7 @@
     "type": "site",
     "id": "2chan",
     "apiVersion": 1,
+    "apiLevel": 2,
     "title": "ふたば☆ちゃんねる",
     "description": "ふたば☆ちゃんねるの板のカタログとスレッドを閲覧し、レス・スレッドの作成（画像、お絵描き、削除キー）、そうだね、レスの削除と削除依頼をする",
     "domains": [
@@ -75,7 +76,7 @@
     "pack": "npm run build && siki-site pack"
   },
   "devDependencies": {
-    "@romtenma/siki-site-plugin-sdk": "^1.1.0",
+    "@romtenma/siki-site-plugin-sdk": "^1.2.0",
     "@types/node": "^20.19.43",
     "esbuild": "^0.28.2",
     "tsx": "^4.23.15",

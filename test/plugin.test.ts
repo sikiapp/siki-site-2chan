@@ -3,7 +3,7 @@ import { join } from 'node:path'
 import test from 'node:test'
 
 import { createTestContext, readManifest, runAction, runCreateThread, runReply, runResolveUrl, runThread, runThreadList, runVote } from '@romtenma/siki-site-plugin-sdk/testing'
-import plugin, { CATALOG_COOKIE, MAX_FILE_SIZE, linkUploads, parseCatalog, postParts, postResult } from '../src/index'
+import plugin, { BBSMENU_URL, boardUrl, CATALOG_COOKIE, DOMAIN, MAX_FILE_SIZE, linkUploads, parseBoardMenu, parseCatalog, postParts, postResult } from '../src/index'
 
 // Answers are built here in the form 2chan.net serves them (December 2026) rather than
 // copied, so the tests hold no one's posts.
@@ -287,4 +287,40 @@ test('deleting a post sends the delete password; del asks for deletion', async (
   const refused = createTestContext({ domains, routes: { [`POST ${POST_URL}`]: '削除キーが違います' } })
   assert.deepEqual(await runAction(plugin, 'delete', post, refused, undefined, { deletePassword: 'x' }), { message: '削除キーが違います', reload: false, warnings: [] })
   await assert.rejects(runAction(plugin, 'nosuch', post, ctx), /unknown action/)
+})
+
+test('getBoards parses bbsmenu.html and disambiguates 二次元裏 with img', async () => {
+  const mayB = boardUrl({ server: 'may', board: 'b' })
+  const imgB = boardUrl({ server: 'img', board: 'b' })
+  const junB = boardUrl({ server: 'jun', board: 'b' })
+  const datImg2 = boardUrl({ server: 'dat', board: 'img2' })
+  const html = [
+    '<B>ふたば☆ちゃんねる</B><BR>',
+    '<B>画像板</B><BR>',
+    `<A HREF="${mayB}futaba.htm" target=cont>二次元裏</A><BR>`,
+    `<A HREF="${junB}futaba.htm" target=cont>二次元裏</A><BR>`,
+    '<B>その他</B><BR>',
+    `<A HREF="https://www.${DOMAIN}/" target=cont>ホーム</A><BR>`,
+    `<A HREF="${datImg2}futaba.htm" target=cont>二次元画像</A><BR>`,
+  ].join('\n')
+  const ctx = createTestContext({ routes: { [BBSMENU_URL]: html } })
+  const categories = await plugin.getBoards!(ctx)
+  assert.deepEqual(categories, [
+    {
+      category: '画像板',
+      boards: [
+        { title: '二次元裏(img)', url: imgB },
+        { title: '二次元裏(may)', url: mayB },
+        { title: '二次元裏(jun)', url: junB },
+      ],
+    },
+    {
+      category: 'その他',
+      boards: [
+        { title: '二次元画像', url: datImg2 },
+      ],
+    },
+  ])
+  assert.equal(ctx.requests[0].init.encoding, 'cp932')
+  assert.deepEqual(parseBoardMenu('<html></html>'), [])
 })
